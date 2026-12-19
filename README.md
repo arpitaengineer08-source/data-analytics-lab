@@ -1,10 +1,10 @@
 # Data Analytics Lab
 
-A practical portfolio of data analytics case studies — raw data to validated insights, SQL, visualizations and business recommendations.
+A portfolio of practical data analytics case studies — from raw data and reproducible analysis to SQL insights, visualizations and business recommendations.
 
-## Featured project
+## Featured case study
 ### [Retail Sales Performance Analysis](projects/retail-sales-performance/README.md)
-Validated on the UCI Online Retail workbook: 541,909 raw rows, 524,878 positive-sales lines and £10.64M positive-line gross sales. Includes Python analysis, SQL queries, customer RFM segmentation, checked-in summary outputs, findings and Power BI DAX guidance.
+Validated using the UCI Online Retail workbook: 541,909 source rows, 524,878 positive-sales lines and **£10.64M** positive-line gross sales. Includes Python analysis, SQL queries, customer RFM segmentation, validated summary CSVs, findings and Power BI DAX guidance.
 
 ## Focus areas
 Python · SQL · Excel · Power BI · EDA · Data Visualization · Business Intelligence · Customer Analytics
