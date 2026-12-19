@@ -1,0 +1,12 @@
+Calendar =
+ADDCOLUMNS (
+    CALENDAR ( MIN ( Sales[InvoiceDate] ), MAX ( Sales[InvoiceDate] ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "MMM" ),
+    "Year-Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Quarter", "Q" & FORMAT ( [Date], "Q" ),
+    "Day", DAY ( [Date] ),
+    "Weekday", FORMAT ( [Date], "ddd" ),
+    "Weekday Number", WEEKDAY ( [Date], 2 )
+)
