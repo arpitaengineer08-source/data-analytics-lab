@@ -3,16 +3,18 @@ name: Retail analytics CI
 on:
   push:
     paths:
-      - "projects/retail-sales-performance/**"
+      - "projects/**"
       - ".github/workflows/retail-analysis-ci.yml"
+      - "README.md"
   pull_request:
     paths:
-      - "projects/retail-sales-performance/**"
+      - "projects/**"
       - ".github/workflows/retail-analysis-ci.yml"
+      - "README.md"
   workflow_dispatch:
 
 jobs:
-  test:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -20,7 +22,25 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install dependencies
+      - name: Install analysis dependencies
         run: pip install -r projects/retail-sales-performance/requirements.txt
-      - name: Run unit tests
-        run: python -m unittest discover -s projects/retail-sales-performance/tests -v
+      - name: Download original UCI workbook
+        run: |
+          mkdir -p data
+          curl -L --fail --retry 3 "https://archive.ics.uci.edu/static/public/352/online+retail.zip" -o /tmp/online-retail.zip
+          unzip -o /tmp/online-retail.zip -d data
+          test -f "data/Online Retail.xlsx"
+      - name: Run retail sales pipeline on original workbook
+        run: python projects/retail-sales-performance/src/analyze_retail.py --input "data/Online Retail.xlsx"
+      - name: Run customer cohort pipeline on original workbook
+        run: python projects/customer-cohort-retention/src/cohort_analysis.py --input "data/Online Retail.xlsx"
+      - name: Run automated unit tests
+        run: |
+          python -m unittest discover -s projects/retail-sales-performance/tests -v
+          python -m unittest discover -s projects/customer-cohort-retention/tests -v
+      - name: Verify generated deliverables
+        run: |
+          test -s projects/retail-sales-performance/outputs/cleaned_sales.csv
+          test -s projects/retail-sales-performance/outputs/customer_rfm.csv
+          test -s projects/customer-cohort-retention/outputs/cohort_retention_long.csv
+          test -s projects/customer-cohort-retention/outputs/cohort_retention_heatmap.png
