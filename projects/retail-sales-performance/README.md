@@ -12,7 +12,7 @@ An end-to-end analysis of the UCI Online Retail transactions demonstrating data 
 - UK contributes approximately 84.6% of positive-line gross sales.
 - November 2011 is the strongest observed month (£1,503,866.78); December is incomplete (data ends 9 December).
 
-## Project screenshots
+## Project visuals
 
 ![Executive KPI overview](assets/executive-overview.svg)
 
@@ -20,8 +20,7 @@ An end-to-end analysis of the UCI Online Retail transactions demonstrating data 
 
 ![Customer RFM segments](assets/customer-segments.svg)
 
-### Project demo
-![Retail analytics demo](assets/retail-project-demo.gif)
+The SVGs are portfolio visuals based on the documented analysis outputs. An animated GIF demo is not included yet.
 
 ## Dataset
 [UCI Machine Learning Repository — Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Download and extract the workbook to `data/Online Retail.xlsx` at repository root. Raw data is not committed.
