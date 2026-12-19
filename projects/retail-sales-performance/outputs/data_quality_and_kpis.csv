@@ -2,16 +2,13 @@ Metric,Value
 Raw rows,541909
 Exact duplicate rows removed,5268
 Rows after deduplication,536641
-Cancelled invoice rows,9288
-Negative quantity rows,10624
-Non-positive unit price rows,2517
-Rows without CustomerID after deduplication,135037
+Rows excluded from positive-sales view,11763
 Positive sales rows,524878
-Gross sales GBP,10642110.80
-Distinct invoices,19960
-Identified customers,4338
-Countries,38
-Products by StockCode and Description,3922
-Average invoice value GBP,533.17
-Data start,2010-12-01 08:26:00
-Data end,2011-12-09 12:50:00
+Rows without CustomerID in positive-sales view,132186
+Gross sales GBP (positive lines),10642110.804
+Distinct invoices (positive lines),19960
+Identified customers (positive lines),4338
+Countries represented,38
+Average invoice value GBP,533.1718839679
+First invoice date,2010-12-01 08:26:00
+Last invoice date,2011-12-09 12:50:00
