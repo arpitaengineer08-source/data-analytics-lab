@@ -1,10 +1,16 @@
-"""Unit tests for the retail sales cleaning logic."""
+"""Unit tests for the retail data preparation logic."""
 
+import importlib.util
 import unittest
+from pathlib import Path
 
 import pandas as pd
 
-from projects.retail_sales_performance.src.analyze_retail import prepare_data
+SCRIPT = Path(__file__).resolve().parents[1] / "src" / "analyze_retail.py"
+SPEC = importlib.util.spec_from_file_location("retail_analysis", SCRIPT)
+ANALYSIS = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(ANALYSIS)
 
 
 class PrepareDataTests(unittest.TestCase):
@@ -23,14 +29,14 @@ class PrepareDataTests(unittest.TestCase):
         )
 
     def test_removes_duplicates_and_non_sales_rows(self):
-        sales, counts = prepare_data(self.raw)
+        sales, counts = ANALYSIS.prepare_data(self.raw)
         self.assertEqual(len(sales), 1)
         self.assertEqual(float(sales.iloc[0]["Revenue"]), 10.0)
         self.assertEqual(counts["exact_duplicates_removed"], 1)
         self.assertEqual(counts["sales_rows_retained"], 1)
 
     def test_creates_month_field(self):
-        sales, _ = prepare_data(self.raw)
+        sales, _ = ANALYSIS.prepare_data(self.raw)
         self.assertEqual(sales.iloc[0]["InvoiceMonth"], "2011-01")
 
 
