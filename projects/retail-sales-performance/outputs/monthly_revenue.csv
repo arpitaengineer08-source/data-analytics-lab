@@ -1,4 +1,4 @@
-InvoiceMonth,revenue,orders,customers
+Month,Revenue,Orders,Customers
 2010-12,821452.73,1559,885
 2011-01,689811.61,1086,741
 2011-02,522545.56,1100,758
