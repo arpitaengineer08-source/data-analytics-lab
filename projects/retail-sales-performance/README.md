@@ -1,26 +1,45 @@
 # Retail Sales Performance Analysis
 
-An end-to-end case study using the UCI Online Retail transaction workbook. The analysis covers data quality, commercial KPIs, time trends, geography, product performance and customer RFM segmentation.
+**Portfolio case study · Python · DuckDB SQL · Power BI · Customer Analytics**
 
-## Validated results from the supplied workbook
-- 541,909 raw rows; 5,268 exact duplicates removed.
-- 524,878 positive-sales rows retained after 11,763 exclusions.
+An end-to-end analysis of the UCI Online Retail transactions demonstrating data quality assessment, reproducible cleaning, exploratory analysis, SQL business questions, customer segmentation, visualization and evidence-based recommendations.
+
+## Validated results
+- 541,909 source rows; 5,268 exact duplicate rows removed.
+- 524,878 positive-sales lines retained; 11,763 rows excluded after deduplication.
 - **£10,642,110.80** positive-line gross sales (not net revenue or profit).
-- 19,960 distinct invoices; 4,338 identified customers; 38 countries.
-- UK contributes approximately 84.6% of included gross sales.
-- November 2011 is the strongest observed month (£1,503,866.78); December is incomplete (data ends Dec 9).
+- 19,960 distinct invoices, 4,338 identified customers and 38 countries.
+- UK contributes approximately 84.6% of positive-line gross sales.
+- November 2011 is the strongest observed month (£1,503,866.78); December is incomplete (data ends 9 December).
 
-See [FINDINGS.md](FINDINGS.md) for customer segments, interpretation, recommendations and limitations.
+## Business questions
+How do sales change over time? Which countries and stock codes contribute most? Which identified customers are valuable, loyal or at risk? What data quality issues constrain decisions?
 
-## Source and reproducibility
-Source: [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Download and extract the workbook to `data/Online Retail.xlsx` at repository root. Install requirements and run:
+## Dataset
+[UCI Machine Learning Repository — Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Download and extract the workbook to `data/Online Retail.xlsx` at repository root. Raw data is not committed.
 
+## Reproduce locally
 ```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 pip install -r projects/retail-sales-performance/requirements.txt
 python projects/retail-sales-performance/src/analyze_retail.py --input "data/Online Retail.xlsx"
+python -m unittest discover -s projects/retail-sales-performance/tests -v
 ```
 
-The pipeline generates cleaned line items, monthly/country/product summaries, customer RFM output, a segment summary, and PNG charts. Checked-in summary CSVs are validated against the workbook supplied for this project.
+## Contents
+- `src/analyze_retail.py` — cleaning, KPIs, RFM scoring and chart generation.
+- `sql/analysis.sql` — DuckDB business queries.
+- `tests/` — unit tests.
+- `outputs/` — validated summary CSVs and generated assets.
+- `dashboard/index.html` — static companion dashboard.
+- `POWER_BI_MEASURES.md` — DAX and native Power BI report plan.
+- `FINDINGS.md` — insights, recommendations and limitations.
 
-## Power BI
-Use generated `outputs/cleaned_sales.csv` as the Sales table. See [POWER_BI_MEASURES.md](POWER_BI_MEASURES.md) for DAX measures and report-page guidance. A PBIX dashboard is not included in this repository yet.
+## Interpretation
+Gross sales = Quantity × UnitPrice on non-cancelled positive-quantity, positive-price lines after exact duplicate removal. Returns/cancellations are excluded. 132,186 positive-sales rows lack CustomerID; RFM uses identified customers only. Product rankings include service charges such as postage. December 2011 is partial. Findings are descriptive, not causal.
+
+## Recommendations
+Protect the UK core while testing international growth using repeat rates and fulfilment economics; test retention and win-back campaigns with RFM segments; improve CustomerID capture; separate service charges from merchandise performance.
+
+Open `dashboard/index.html` locally for the static companion dashboard. A native PBIX file is not included; use `POWER_BI_MEASURES.md` to build it in Power BI.
