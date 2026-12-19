@@ -1,17 +1,17 @@
-metric,value
-raw_rows,541909
-exact_duplicate_rows,5268
-rows_after_deduplication,536641
-missing_customer_id_rows,135037
-missing_description_rows,1454
-cancelled_or_negative_quantity_rows,10587
-positive_sales_rows,524878
-excluded_rows,11763
-unique_invoices,19960
-identified_customers,4338
-countries,38
-date_min,2010-12-01 08:26:00
-date_max,2011-12-09 12:50:00
-gross_sales_positive_lines,10642110.8
-average_order_value,533.17
-rfm_reference_date,2011-12-10
+Metric,Value
+Raw rows,541909
+Exact duplicate rows removed,5268
+Rows after deduplication,536641
+Cancelled invoice rows,9288
+Negative quantity rows,10624
+Non-positive unit price rows,2517
+Rows without CustomerID after deduplication,135037
+Positive sales rows,524878
+Gross sales GBP,10642110.80
+Distinct invoices,19960
+Identified customers,4338
+Countries,38
+Products by StockCode and Description,3922
+Average invoice value GBP,533.17
+Data start,2010-12-01 08:26:00
+Data end,2011-12-09 12:50:00
