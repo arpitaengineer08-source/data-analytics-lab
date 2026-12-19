@@ -1,0 +1,7 @@
+{
+  "name": "Data Analytics Lab",
+  "dataColors": ["#315C9B", "#E07A5F", "#3D9970", "#8E6CBB", "#E3B341", "#4E9DA6"],
+  "background": "#F5F7FB",
+  "foreground": "#172033",
+  "tableAccent": "#315C9B"
+}
