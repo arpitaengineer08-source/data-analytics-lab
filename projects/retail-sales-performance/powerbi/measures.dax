@@ -1,0 +1,38 @@
+Gross Sales = SUM(Sales[Revenue])
+
+Orders = DISTINCTCOUNT(Sales[InvoiceNo])
+
+Units Sold = SUM(Sales[Quantity])
+
+Identified Customers =
+CALCULATE(
+    DISTINCTCOUNT(Sales[CustomerID]),
+    NOT ISBLANK(Sales[CustomerID])
+)
+
+Average Order Value =
+DIVIDE([Gross Sales], [Orders])
+
+Average Selling Price =
+DIVIDE([Gross Sales], [Units Sold])
+
+Sales per Identified Customer =
+DIVIDE([Gross Sales], [Identified Customers])
+
+Gross Sales Previous Month =
+CALCULATE(
+    [Gross Sales],
+    DATEADD('Date'[Date], -1, MONTH)
+)
+
+Month-over-Month Change % =
+DIVIDE(
+    [Gross Sales] - [Gross Sales Previous Month],
+    [Gross Sales Previous Month]
+)
+
+Order Share % =
+DIVIDE(
+    [Orders],
+    CALCULATE([Orders], ALL(Sales[Country]))
+)
