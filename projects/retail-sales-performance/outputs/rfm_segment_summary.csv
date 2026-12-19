@@ -1,6 +1,6 @@
-Segment,Customers,Revenue
-Others,1425,682410.562
-Loyal,1000,1500694.331
-Champions,942,5737952.12
-At Risk,661,823912.441
-Recent Customers,310,142239.44
+Segment,customers,monetary
+Others,1425,688892.882
+Loyal,999,1493228.741
+Champions,941,5741913.580
+At Risk,663,827416.571
+Recent Customers,310,135757.120
