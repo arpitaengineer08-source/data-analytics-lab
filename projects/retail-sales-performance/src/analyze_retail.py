@@ -97,7 +97,39 @@ def build_summaries(sales: pd.DataFrame, output: Path) -> dict[str, pd.DataFrame
             monetary=("Revenue", "sum"),
         )
         .reset_index()
-        .sort_values("monetary", ascending=False)
+    )
+
+    # Quintile scores use rank(method="first") to handle repeated values safely.
+    rfm["R_score"] = pd.qcut(
+        rfm["recency_days"].rank(method="first"), 5, labels=[5, 4, 3, 2, 1]
+    ).astype(int)
+    rfm["F_score"] = pd.qcut(
+        rfm["frequency"].rank(method="first"), 5, labels=[1, 2, 3, 4, 5]
+    ).astype(int)
+    rfm["M_score"] = pd.qcut(
+        rfm["monetary"].rank(method="first"), 5, labels=[1, 2, 3, 4, 5]
+    ).astype(int)
+
+    def assign_segment(row: pd.Series) -> str:
+        if row.R_score >= 4 and row.F_score >= 4 and row.M_score >= 4:
+            return "Champions"
+        if row.R_score >= 3 and row.F_score >= 3:
+            return "Loyal"
+        if row.R_score >= 4 and row.F_score <= 2:
+            return "Recent Customers"
+        if row.R_score <= 2 and row.F_score >= 3:
+            return "At Risk"
+        return "Others"
+
+    rfm["RFM_Score"] = (
+        rfm[["R_score", "F_score", "M_score"]].astype(str).agg("".join, axis=1)
+    )
+    rfm["Segment"] = rfm.apply(assign_segment, axis=1)
+    rfm = rfm.sort_values("monetary", ascending=False)
+    rfm_segments = (
+        rfm.groupby("Segment", as_index=False)
+        .agg(customers=("CustomerID", "count"), monetary=("monetary", "sum"))
+        .sort_values("customers", ascending=False)
     )
 
     summaries = {
@@ -105,6 +137,7 @@ def build_summaries(sales: pd.DataFrame, output: Path) -> dict[str, pd.DataFrame
         "country_revenue": countries,
         "top_products": products,
         "customer_rfm": rfm,
+        "rfm_segment_summary": rfm_segments,
     }
     output.mkdir(parents=True, exist_ok=True)
     for name, frame in summaries.items():
