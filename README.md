@@ -12,6 +12,12 @@ This repository is being built as a hands-on workspace for demonstrating analyti
 - **Business analysis:** translating patterns into actionable recommendations
 - **Documentation:** explaining the question, methodology, findings, limitations, and next steps
 
+## Featured case study
+
+### [Retail Sales Performance Analysis](projects/retail-sales-performance/README.md)
+
+An end-to-end project using the UCI Online Retail dataset: Python data cleaning and EDA, DuckDB SQL analysis, customer RFM metrics, and reproducible charts. The project documents data handling decisions and metric limitations; run it locally to generate actual results.
+
 ## Repository structure
 
 | Folder | What belongs here |
