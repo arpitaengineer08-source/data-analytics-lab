@@ -20,7 +20,11 @@ An end-to-end analysis of the UCI Online Retail transactions demonstrating data 
 
 ![Customer RFM segments](assets/customer-segments.svg)
 
-The SVGs are portfolio visuals based on the documented analysis outputs. An animated GIF demo is not included yet.
+### Animated project walkthrough
+
+![Retail analytics demo](assets/retail-project-demo.gif)
+
+The demo is generated automatically from the charts produced by the clean-environment analysis pipeline.
 
 ## Dataset
 [UCI Machine Learning Repository — Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Download and extract the workbook to `data/Online Retail.xlsx` at repository root. Raw data is not committed.
