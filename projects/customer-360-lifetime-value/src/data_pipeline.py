@@ -83,7 +83,7 @@ def build_customer_360(transactions: pd.DataFrame) -> pd.DataFrame:
         ranks = values.rank(method="first", ascending=higher_is_better)
         return pd.qcut(ranks, q=bins, labels=list(range(1, bins + 1))).astype(int)
 
-    grouped["R_score"] = quantile_score(grouped["recency_days"], higher_is_better=False)
+    grouped["R_score"] = quantile_score(-grouped["recency_days"])
     grouped["F_score"] = quantile_score(grouped["orders"])
     grouped["M_score"] = quantile_score(grouped["revenue"])
     grouped["RFM_score"] = grouped[["R_score", "F_score", "M_score"]].sum(axis=1)
