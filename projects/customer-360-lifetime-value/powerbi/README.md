@@ -66,10 +66,11 @@ Format revenue and CLV measures as currency; rate/share measures as percentage; 
 - Sort customer table by estimated_12m_clv descending
 
 ### Page 4 — Retention & Cohorts
-- Matrix: cohort_month (rows), month_number (columns), active_customers (values)
-- Line chart: active customers by month_number
+- Matrix: cohort_month (rows), month_number (columns), retention_rate_pct (values), formatted as percentage
+- Line chart: retention_rate_pct by month_number, with cohort_month as legend
+- Optional tooltip: active_customers and cohort_size
 - KPI: Repeat Customer Rate
-- Note: cohort activity counts are not yet normalized to cohort size; do not label them as retention percentages.
+- Interpret month 0 as the cohort's first purchase month; retention is active customers in a cohort-month divided by the original cohort size.
 
 ### Page 5 — At-Risk Customers
 - KPI: At-Risk Customers and At-Risk Customer Share
@@ -94,4 +95,4 @@ Format revenue and CLV measures as currency; rate/share measures as percentage; 
 
 ## Scope note
 
-The current CLV field is a transparent assumption-based baseline using a 70% retention proxy and 30% gross-margin assumption. It is not a trained CLV model or a realized future value. The cohort view currently provides active-customer counts by cohort month, not cohort-size-normalized retention rates.
+The current CLV field is a transparent assumption-based baseline using a 70% retention proxy and 30% gross-margin assumption. It is not a trained CLV model or a realized future value. The cohort view includes active-customer counts, original cohort size, and cohort-size-normalized retention_rate_pct.
