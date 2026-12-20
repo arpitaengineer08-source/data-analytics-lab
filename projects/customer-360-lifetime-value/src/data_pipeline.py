@@ -77,19 +77,15 @@ def build_customer_360(transactions: pd.DataFrame) -> pd.DataFrame:
         [np.inf, -np.inf], np.nan
     ).fillna(grouped["orders"])
 
-    # Rank-based quantiles remain stable even when many customers share a value.
-    grouped["R_score"] = pd.qcut(
-        grouped["recency_days"].rank(method="first", ascending=False),
-        5, labels=[5, 4, 3, 2, 1]
-    ).astype(int)
-    grouped["F_score"] = pd.qcut(
-        grouped["orders"].rank(method="first"),
-        5, labels=[1, 2, 3, 4, 5]
-    ).astype(int)
-    grouped["M_score"] = pd.qcut(
-        grouped["revenue"].rank(method="first"),
-        5, labels=[1, 2, 3, 4, 5]
-    ).astype(int)
+    # Rank-based quantiles remain stable when values tie; adapt for tiny samples.
+    def quantile_score(values: pd.Series, higher_is_better: bool = True) -> pd.Series:
+        bins = min(5, len(values))
+        ranks = values.rank(method="first", ascending=higher_is_better)
+        return pd.qcut(ranks, q=bins, labels=list(range(1, bins + 1))).astype(int)
+
+    grouped["R_score"] = quantile_score(grouped["recency_days"], higher_is_better=False)
+    grouped["F_score"] = quantile_score(grouped["orders"])
+    grouped["M_score"] = quantile_score(grouped["revenue"])
     grouped["RFM_score"] = grouped[["R_score", "F_score", "M_score"]].sum(axis=1)
 
     conditions = [
@@ -129,8 +125,8 @@ def run(input_path: str | Path, output_dir: str | Path) -> tuple[pd.DataFrame, p
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, help="Path to the UCI Online Retail .xlsx file")
-    parser.add_argument("--output-dir", default="outputs")
+    parser.add_argument("--input", default="data/Online Retail.xlsx")
+    parser.add_argument("--output-dir", default="projects/customer-360-lifetime-value/outputs")
     args = parser.parse_args()
     transactions, customers = run(args.input, args.output_dir)
     print(f"Valid transaction lines: {len(transactions):,}")
