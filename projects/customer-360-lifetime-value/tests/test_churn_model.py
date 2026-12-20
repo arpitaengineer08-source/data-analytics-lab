@@ -70,3 +70,26 @@ def test_model_returns_permutation_importance_for_features():
         "feature", "importance_mean", "importance_std"
     }
     assert hasattr(model, "predict_proba")
+
+
+def test_model_comparison_contains_three_classifiers():
+    from src.churn_model import FEATURES
+    rows = []
+    for i in range(48):
+        churned = i % 2
+        rows.append({
+            "recency_days": 90 if churned else 8,
+            "orders": 1 if churned else 4,
+            "revenue": 15 + i * 2,
+            "units": 1 + i % 5,
+            "avg_order_value": 12 + i % 4,
+            "unique_products": 1 + i % 3,
+            "purchase_frequency_per_year": 1.2 if churned else 7.5,
+            "customer_age_days": 30 + i,
+            "churned": churned,
+        })
+    _, metrics = train_churn_model(pd.DataFrame(rows))
+    names = {row["model"] for row in metrics["model_comparison"]}
+    assert names == {"Logistic Regression", "Random Forest", "HistGradientBoosting"}
+    assert metrics["selected_model"] in names
+    assert len(metrics["feature_importance"]) == len(FEATURES)
