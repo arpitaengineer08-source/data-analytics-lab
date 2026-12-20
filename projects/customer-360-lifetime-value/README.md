@@ -101,3 +101,10 @@ customer-360-lifetime-value/
 [ ] Tests and business recommendations
 
 > No performance or business-impact numbers will be claimed until they are calculated from the implemented pipeline.
+
+
+## Power BI implementation assets
+
+The `powerbi/` folder contains the DAX measures and the step-by-step data-model and six-page report build guide. See [Power BI Dashboard Build Guide](powerbi/README.md) and [DAX Measures](powerbi/Customer360_Measures.dax).
+
+**Status:** Power BI-ready CSV export, DAX measure definitions, and report specification are committed. The actual Power BI Desktop `.pbix` file still needs to be built and validated.
