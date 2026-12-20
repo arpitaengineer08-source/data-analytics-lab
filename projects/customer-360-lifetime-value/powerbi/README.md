@@ -121,3 +121,7 @@ After running `src/churn_model.py`, optionally import `outputs/churn/customer_ch
 - Sort by churn_risk_probability descending.
 
 Keep model metrics in a separate card/table sourced from `churn_model_metrics.csv`. Display the snapshot date and label definition. Do not treat risk probabilities as calibrated individual guarantees; validate calibration and performance on new time periods before operational use.
+
+
+### Churn model comparison
+Import `outputs/churn/churn_model_comparison.csv` as a model evaluation table. Display a clustered column chart comparing average precision, ROC-AUC, and F1 by model, plus a table with accuracy, precision, recall, F1, ROC-AUC, and average precision. Use the selected model name and snapshot date from `churn_model_metrics.csv` in a subtitle or KPI. Keep the comparison metrics clearly labelled as holdout results, not production performance.
