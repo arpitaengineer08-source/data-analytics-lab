@@ -14,6 +14,7 @@ This project extends the repository's existing cohort-retention analysis: instea
 - Measure repeat-purchase rate, purchase frequency, average order value, and customer lifespan.
 - Highlight customers showing inactivity or declining purchase behaviour.
 - Translate findings into targeted retention and revenue-growth recommendations.
+- Identify frequently co-purchased products using support, confidence, and lift.
 
 ## Key business questions
 
@@ -33,7 +34,8 @@ This project extends the repository's existing cohort-retention analysis: instea
 4. **CLV analysis:** calculate historical customer value and a transparent predictive CLV baseline. Document the time horizon, margin assumption, and retention assumptions; avoid presenting estimates as observed revenue.
 5. **SQL layer:** create reusable DuckDB tables/views and answer business questions with window functions, CTEs, and aggregations.
 6. **Dashboard:** build an interactive Power BI report with executive KPIs, segment performance, customer value distribution, retention signals, and country/product drilldowns.
-7. **Recommendations:** propose segment-specific actions and quantify the customer/revenue opportunity where the data supports it.
+7. **Market basket analysis:** mine directed product association rules and rank opportunities using support, confidence, and lift.
+8. **Recommendations:** propose segment-specific actions and quantify the customer/revenue opportunity where the data supports it.
 
 ## Planned dashboard pages
 
@@ -108,3 +110,18 @@ customer-360-lifetime-value/
 The `powerbi/` folder contains the DAX measures and the step-by-step data-model and six-page report build guide. See [Power BI Dashboard Build Guide](powerbi/README.md) and [DAX Measures](powerbi/Customer360_Measures.dax).
 
 **Status:** Power BI-ready CSV export, DAX measure definitions, and report specification are committed. The actual Power BI Desktop `.pbix` file still needs to be built and validated.
+
+
+## Market basket analysis
+
+Run the association-rule module after creating the cleaned transaction export:
+
+```bash
+python projects/customer-360-lifetime-value/src/market_basket.py \
+  --transactions projects/customer-360-lifetime-value/outputs/clean_transactions.csv \
+  --output projects/customer-360-lifetime-value/outputs/market_basket/association_rules.csv \
+  --min-support-count 2 \
+  --min-confidence 0.10
+```
+
+The module deduplicates each product within an invoice and produces directed A→B rules with pair invoice count, support, confidence, and lift. The default minimum support is two invoices and minimum confidence is 10%; tune these thresholds for the dataset and business use case. A lift above 1 indicates the consequent occurs more often with the antecedent than its overall baseline rate, but association does not establish causation.
