@@ -36,7 +36,7 @@ This project extends the repository's existing cohort-retention analysis: instea
 5. **SQL layer:** create reusable DuckDB tables/views and answer business questions with window functions, CTEs, and aggregations.
 6. **Dashboard:** build an interactive Power BI report with executive KPIs, segment performance, customer value distribution, retention signals, and country/product drilldowns.
 7. **Market basket analysis:** mine directed product association rules and rank opportunities using support, confidence, and lift.
-8. **Churn prediction:** train a baseline logistic-regression classifier on a historical observation window and label churn from inactivity in the subsequent prediction window.
+8. **Churn prediction:** compare Logistic Regression, Random Forest, and HistGradientBoosting on the same stratified holdout; select the model using average precision, with ROC-AUC and F1 as tie-breakers.
 9. **Recommendations:** propose segment-specific actions and quantify the customer/revenue opportunity where the data supports it.
 
 ## Planned dashboard pages
@@ -103,6 +103,7 @@ customer-360-lifetime-value/
 [ ] DuckDB schema and SQL analysis  
 [ ] Power BI dashboard  
 [ ] Tests and business recommendations
+[ ] Churn model comparison and holdout evaluation
 
 > No performance or business-impact numbers will be claimed until they are calculated from the implemented pipeline.
 
@@ -144,5 +145,10 @@ The baseline uses a 180-day observation window and a following 90-day prediction
 Outputs include the labelled training dataset, customer-level churn probabilities and risk bands, holdout metrics, and a serialized model. This is a historical inactivity proxy, not a guaranteed prediction of permanent churn. The model must be evaluated on the actual dataset before its performance is reported.
 
 
-### Churn model explainability
-The churn pipeline also exports global permutation importance, measured using average precision on the holdout set, and customer-level logistic-regression feature contributions in log-odds space. These are model explanations, not causal effects. Negative permutation importance can occur when a feature adds noise or the holdout sample is small. Outputs: `churn_feature_importance.csv` and `customer_churn_explanations.csv`.
+### Churn model comparison and explainability
+The pipeline compares Logistic Regression, Random Forest, and HistGradientBoosting on one stratified holdout. It selects the model with the highest average precision; ROC-AUC and F1 are tie-breakers. All candidates use the same train/test split and feature set. The selected estimator is used to score customers. Global permutation importance is measured using average precision on the holdout set and is model-agnostic. Negative importance can occur when a feature adds noise or the holdout sample is small. Outputs: `churn_model_comparison.csv` and `churn_feature_importance.csv`. The earlier customer-level logistic-regression coefficient explanation is no longer generated because the selected model may be non-linear; do not interpret feature importance as causal impact.
+
+
+### Churn model comparison outputs
+
+The model run produces `churn_model_comparison.csv`, containing accuracy, precision, recall, F1, ROC-AUC, and average precision for all three candidates. `churn_model_metrics.csv` records the selected model and its holdout metrics. The comparison uses a single holdout for an initial baseline, so results can vary with the split and should not be treated as final model selection. For stronger validation, use time-based validation across multiple snapshots and check probability calibration before operational use.
