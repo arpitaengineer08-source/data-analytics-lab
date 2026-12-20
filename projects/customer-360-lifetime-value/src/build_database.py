@@ -57,8 +57,8 @@ def build_database(
                            OVER (PARTITION BY CustomerID) AS cohort_month
                 FROM clean_transactions
                 GROUP BY CustomerID, DATE_TRUNC('month', InvoiceDate)::DATE
-            )
-            , cohort_sizes AS (
+            ),
+            cohort_sizes AS (
                 SELECT cohort_month, COUNT(DISTINCT CustomerID) AS cohort_size
                 FROM customer_months
                 WHERE activity_month = cohort_month
@@ -68,10 +68,8 @@ def build_database(
                    DATE_DIFF('month', cm.cohort_month, cm.activity_month) AS month_number,
                    COUNT(DISTINCT cm.CustomerID) AS active_customers,
                    cs.cohort_size,
-                   ROUND(
-                       100.0 * COUNT(DISTINCT cm.CustomerID)
-                       / NULLIF(cs.cohort_size, 0), 2
-                   ) AS retention_rate_pct
+                   ROUND(100.0 * COUNT(DISTINCT cm.CustomerID)
+                         / NULLIF(cs.cohort_size, 0), 2) AS retention_rate_pct
             FROM customer_months cm
             JOIN cohort_sizes cs USING (cohort_month)
             GROUP BY cm.cohort_month, cm.activity_month, cs.cohort_size
@@ -83,6 +81,55 @@ def build_database(
                        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
                        / NULLIF(SUM(revenue) OVER (), 0) AS cumulative_revenue_share
             FROM customer_360
+        """)
+        con.execute("""
+            CREATE OR REPLACE VIEW product_performance AS
+            SELECT StockCode,
+                   ANY_VALUE(Description) AS product_description,
+                   COUNT(DISTINCT InvoiceNo) AS orders,
+                   COUNT(DISTINCT CustomerID) AS customers,
+                   SUM(Quantity) AS units_sold,
+                   ROUND(SUM(Revenue), 2) AS revenue,
+                   ROUND(SUM(Revenue) / NULLIF(SUM(Quantity), 0), 2) AS avg_selling_price
+            FROM clean_transactions
+            WHERE StockCode IS NOT NULL
+            GROUP BY StockCode
+        """)
+        con.execute("""
+            CREATE OR REPLACE VIEW product_affinity AS
+            WITH invoice_products AS (
+                SELECT DISTINCT InvoiceNo, StockCode
+                FROM clean_transactions
+                WHERE StockCode IS NOT NULL
+            ),
+            product_orders AS (
+                SELECT StockCode, COUNT(DISTINCT InvoiceNo) AS product_orders
+                FROM invoice_products GROUP BY StockCode
+            ),
+            pairs AS (
+                SELECT a.StockCode AS product_a, b.StockCode AS product_b,
+                       COUNT(DISTINCT a.InvoiceNo) AS shared_orders
+                FROM invoice_products a
+                JOIN invoice_products b
+                  ON a.InvoiceNo = b.InvoiceNo AND a.StockCode < b.StockCode
+                GROUP BY a.StockCode, b.StockCode
+            ),
+            total_orders AS (
+                SELECT COUNT(DISTINCT InvoiceNo) AS all_orders FROM clean_transactions
+            )
+            SELECT p.product_a, pa.product_description AS product_a_description,
+                   p.product_b, pb.product_description AS product_b_description,
+                   p.shared_orders,
+                   ROUND(100.0 * p.shared_orders / NULLIF(t.all_orders, 0), 3) AS basket_support_pct,
+                   ROUND(100.0 * p.shared_orders / NULLIF(oa.product_orders, 0), 2) AS confidence_a_to_b_pct,
+                   ROUND(100.0 * p.shared_orders / NULLIF(ob.product_orders, 0), 2) AS confidence_b_to_a_pct
+            FROM pairs p
+            JOIN product_performance pa ON pa.StockCode = p.product_a
+            JOIN product_performance pb ON pb.StockCode = p.product_b
+            JOIN product_orders oa ON oa.StockCode = p.product_a
+            JOIN product_orders ob ON ob.StockCode = p.product_b
+            CROSS JOIN total_orders t
+            WHERE p.shared_orders >= 2
         """)
     finally:
         con.close()
