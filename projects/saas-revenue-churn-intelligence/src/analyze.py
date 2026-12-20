@@ -12,7 +12,7 @@ def month_end_metrics(subs: pd.DataFrame) -> pd.DataFrame:
     x["start_date"] = pd.to_datetime(x["start_date"])
     x["end_date"] = pd.to_datetime(x["end_date"])
     months = pd.date_range(x["start_date"].min().to_period("M").to_timestamp(),
-                           "2025-12-31", freq="ME")
+                           "2025-12-31", freq="M")
     rows = []
     previous_ids, previous_mrr = set(), 0.0
     for month in months:
