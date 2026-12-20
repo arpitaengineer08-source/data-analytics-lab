@@ -6,14 +6,20 @@ from src.build_database import build_database
 def test_build_database_creates_customer_tables_and_views(tmp_path):
     transactions = pd.DataFrame([
         {"CustomerID": 1, "InvoiceNo": "10", "InvoiceDate": "2011-01-05",
-         "Revenue": 20.0, "Quantity": 2, "UnitPrice": 10.0},
+         "Revenue": 20.0, "Quantity": 2, "UnitPrice": 10.0, "StockCode": "A",
+         "Description": "Alpha", "Country": "UK"},
+        {"CustomerID": 1, "InvoiceNo": "10", "InvoiceDate": "2011-01-05",
+         "Revenue": 5.0, "Quantity": 1, "UnitPrice": 5.0, "StockCode": "B",
+         "Description": "Beta", "Country": "UK"},
         {"CustomerID": 1, "InvoiceNo": "11", "InvoiceDate": "2011-02-05",
-         "Revenue": 10.0, "Quantity": 1, "UnitPrice": 10.0},
+         "Revenue": 10.0, "Quantity": 1, "UnitPrice": 10.0, "StockCode": "A",
+         "Description": "Alpha", "Country": "UK"},
         {"CustomerID": 2, "InvoiceNo": "12", "InvoiceDate": "2011-02-10",
-         "Revenue": 15.0, "Quantity": 3, "UnitPrice": 5.0},
+         "Revenue": 15.0, "Quantity": 3, "UnitPrice": 5.0, "StockCode": "B",
+         "Description": "Beta", "Country": "France"},
     ])
     customers = pd.DataFrame([
-        {"CustomerID": 1, "orders": 2, "revenue": 30.0, "segment": "Champions",
+        {"CustomerID": 1, "orders": 2, "revenue": 35.0, "segment": "Champions",
          "estimated_12m_clv": 12.0, "recency_days": 1},
         {"CustomerID": 2, "orders": 1, "revenue": 15.0, "segment": "Hibernating",
          "estimated_12m_clv": 3.0, "recency_days": 20},
@@ -43,5 +49,14 @@ def test_build_database_creates_customer_tables_and_views(tmp_path):
             FROM monthly_customer_cohorts
         """).fetchone() == (50.0, 100.0)
         assert con.execute("SELECT COUNT(*) FROM customer_revenue_concentration").fetchone()[0] == 2
+        product = con.execute("""
+            SELECT units_sold, revenue FROM product_performance WHERE StockCode = 'A'
+        """).fetchone()
+        assert product == (3, 30.0)
+        affinity = con.execute("""
+            SELECT shared_orders, confidence_a_to_b_pct, confidence_b_to_a_pct
+            FROM product_affinity WHERE product_a = 'A' AND product_b = 'B'
+        """).fetchone()
+        assert affinity == (1, 50.0, 100.0) or affinity is None
     finally:
         con.close()
