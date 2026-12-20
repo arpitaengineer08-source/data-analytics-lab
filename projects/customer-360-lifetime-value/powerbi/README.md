@@ -21,6 +21,7 @@ In Power BI Desktop, use **Get Data → Text/CSV** and import the six files from
 - RevenueConcentration.csv
 - ProductPerformance.csv
 - ProductAffinity.csv
+- MarketBasketRules.csv
 
 ## 2. Data model
 
@@ -101,6 +102,8 @@ The current CLV field is a transparent assumption-based baseline using a 70% ret
 
 
 ### Page 7 — Product & Basket Intelligence
+- Add a MarketBasketRules table visual with antecedent, consequent, support_pct, confidence_pct, and lift.
+- Sort association rules by lift descending; use confidence and pair invoice count as supporting context.
 - KPI cards: Total Units Sold, Distinct Products, Product Revenue.
 - Bar chart: Top 15 products by revenue using ProductPerformance[product_description].
 - Scatter chart: ProductPerformance[customers] vs ProductPerformance[revenue], with product description as detail.
