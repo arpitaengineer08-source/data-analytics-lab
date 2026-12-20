@@ -1,0 +1,97 @@
+# Power BI Dashboard Build Guide
+
+## 1. Import tables
+
+Run the pipeline and export first:
+
+```bash
+python projects/customer-360-lifetime-value/scripts/download_dataset.py
+python projects/customer-360-lifetime-value/src/data_pipeline.py
+python projects/customer-360-lifetime-value/src/build_database.py
+python projects/customer-360-lifetime-value/src/export_powerbi.py
+```
+
+In Power BI Desktop, use **Get Data → Text/CSV** and import the six files from `outputs/powerbi/`:
+
+- Customer360.csv
+- Transactions.csv
+- SegmentSummary.csv
+- RepeatPurchaseSummary.csv
+- MonthlyCohorts.csv
+- RevenueConcentration.csv
+
+## 2. Data model
+
+Create this relationship:
+
+- `Customer360[CustomerID]` (one) → `Transactions[CustomerID]` (many)
+- Cardinality: One-to-many
+- Cross-filter direction: Single (Customer360 filters Transactions)
+- Active: Yes
+
+Keep the summary tables disconnected initially; use them for dedicated visuals or create explicit relationships only if needed. Do not create many-to-many relationships between Customer360 and Transactions.
+
+Set data types:
+- Transactions[InvoiceDate] → Date/DateTime
+- Transactions[Revenue] → Decimal number
+- Customer360[CustomerID] → Whole number
+- Customer360[segment] → Text
+- Customer360[estimated_12m_clv] → Decimal number
+
+## 3. Add measures
+
+Open `Customer360_Measures.dax` and create the measures in the model. If Power BI does not accept a multi-measure paste, add each measure separately using **Modeling → New measure**.
+
+Format revenue and CLV measures as currency; rate/share measures as percentage; customer/order counts as whole numbers.
+
+## 4. Six report pages
+
+### Page 1 — Executive Overview
+- KPI cards: Total Revenue, Total Orders, Total Customers, Average Order Value, Repeat Customer Rate
+- Line chart: Monthly Revenue by Transactions[InvoiceDate] month
+- Bar chart: Revenue by Customer360[segment]
+- Bar chart: Top 10 Countries by Revenue
+- Slicers: InvoiceDate, Country, segment
+
+### Page 2 — Customer Segmentation
+- Donut: Customers by segment
+- Bar: Revenue by segment
+- Matrix: segment, customers, customer share, revenue, revenue share, average order value
+- Slicer: segment
+
+### Page 3 — Customer Lifetime Value
+- KPI: Estimated 12M CLV and Average Estimated 12M CLV
+- Bar: Estimated CLV by segment
+- Table: CustomerID, orders, revenue, estimated_12m_clv
+- Sort customer table by estimated_12m_clv descending
+
+### Page 4 — Retention & Cohorts
+- Matrix: cohort_month (rows), month_number (columns), active_customers (values)
+- Line chart: active customers by month_number
+- KPI: Repeat Customer Rate
+- Note: cohort activity counts are not yet normalized to cohort size; do not label them as retention percentages.
+
+### Page 5 — At-Risk Customers
+- KPI: At-Risk Customers and At-Risk Customer Share
+- Table filtered to segment = At Risk or Hibernating
+- Columns: CustomerID, recency_days, orders, revenue, segment
+- Sort by revenue descending to prioritize valuable customers
+
+### Page 6 — Revenue & Customer Insights
+- Pareto-style line/bar visual using CustomerID and cumulative_revenue_share
+- Revenue by country
+- Revenue per customer distribution
+- Include a note that revenue concentration is based on observed historical revenue.
+
+## 5. Validation before publishing
+
+- Check Total Revenue against the sum of Transactions[Revenue].
+- Check Total Orders against distinct InvoiceNo count.
+- Check Total Customers against distinct CustomerID count.
+- Check repeat customer rate against RepeatPurchaseSummary.csv.
+- Confirm slicers filter the intended visuals.
+- Do not publish fabricated results: all KPI values must come from the imported dataset.
+
+## Scope note
+
+The current CLV field is a transparent assumption-based baseline using a 70% retention proxy and 30% gross-margin assumption. It is not a trained CLV model or a realized future value. The cohort view currently provides active-customer counts by cohort month, not cohort-size-normalized retention rates.
