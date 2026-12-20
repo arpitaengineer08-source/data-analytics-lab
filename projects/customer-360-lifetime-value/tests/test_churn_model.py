@@ -46,3 +46,27 @@ def test_model_requires_both_target_classes():
     })
     with pytest.raises(ValueError):
         train_churn_model(frame)
+
+
+def test_model_returns_permutation_importance_for_features():
+    from src.churn_model import FEATURES
+    rows = []
+    for i in range(40):
+        churned = i % 2
+        rows.append({
+            "recency_days": 100 if churned else 5,
+            "orders": 1 if churned else 5,
+            "revenue": 20 + i,
+            "units": 2 + i % 4,
+            "avg_order_value": 10 + i % 3,
+            "unique_products": 1 + i % 5,
+            "purchase_frequency_per_year": 1 if churned else 8,
+            "customer_age_days": 20 + i,
+            "churned": churned,
+        })
+    model, metrics = train_churn_model(pd.DataFrame(rows))
+    assert len(metrics["feature_importance"]) == len(FEATURES)
+    assert set(metrics["feature_importance"][0]) == {
+        "feature", "importance_mean", "importance_std"
+    }
+    assert hasattr(model, "predict_proba")
