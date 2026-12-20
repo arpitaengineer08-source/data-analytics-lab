@@ -1,0 +1,7 @@
+data/
+outputs/*.csv
+outputs/*.parquet
+outputs/*.duckdb
+__pycache__/
+.pytest_cache/
+.venv/
