@@ -6,6 +6,8 @@ from pathlib import Path
 
 import duckdb
 
+from src.market_basket import mine_association_rules
+
 
 def export_powerbi(database_path: str | Path, output_dir: str | Path) -> list[Path]:
     database_path = Path(database_path)
@@ -32,6 +34,14 @@ def export_powerbi(database_path: str | Path, output_dir: str | Path) -> list[Pa
             target = output_dir / filename
             con.execute(query).df().to_csv(target, index=False)
             paths.append(target)
+
+        transactions = con.execute("SELECT * FROM clean_transactions").df()
+        rules = mine_association_rules(
+            transactions, min_support_count=2, min_confidence=0.10
+        )
+        rules_path = output_dir / "MarketBasketRules.csv"
+        rules.to_csv(rules_path, index=False)
+        paths.append(rules_path)
     finally:
         con.close()
     return paths
