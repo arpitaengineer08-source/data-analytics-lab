@@ -35,3 +35,20 @@ SELECT segment, COUNT(*) AS customers,
        ROUND(AVG(estimated_12m_clv), 2) AS average_estimated_12m_clv,
        ROUND(SUM(estimated_12m_clv), 2) AS total_estimated_12m_clv
 FROM customer_360 GROUP BY segment ORDER BY total_estimated_12m_clv DESC;
+
+
+-- 8. Top products by revenue and unique customer reach
+SELECT StockCode, product_description, orders, customers,
+       units_sold, revenue, avg_selling_price
+FROM product_performance
+ORDER BY revenue DESC
+LIMIT 25;
+
+-- 9. Frequently co-purchased product pairs (minimum two shared baskets)
+SELECT product_a, product_a_description,
+       product_b, product_b_description,
+       shared_orders, basket_support_pct,
+       confidence_a_to_b_pct, confidence_b_to_a_pct
+FROM product_affinity
+ORDER BY shared_orders DESC, basket_support_pct DESC
+LIMIT 50;
