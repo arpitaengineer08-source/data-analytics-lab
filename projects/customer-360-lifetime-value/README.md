@@ -142,3 +142,7 @@ python projects/customer-360-lifetime-value/src/churn_model.py \
 The baseline uses a 180-day observation window and a following 90-day prediction window. Customers with no valid invoice in the prediction window are labelled churned. Features are computed only from the observation window to avoid using future behaviour as model input. A stratified holdout set is evaluated with precision, recall, F1, ROC-AUC, average precision, and a confusion matrix.
 
 Outputs include the labelled training dataset, customer-level churn probabilities and risk bands, holdout metrics, and a serialized model. This is a historical inactivity proxy, not a guaranteed prediction of permanent churn. The model must be evaluated on the actual dataset before its performance is reported.
+
+
+### Churn model explainability
+The churn pipeline also exports global permutation importance, measured using average precision on the holdout set, and customer-level logistic-regression feature contributions in log-odds space. These are model explanations, not causal effects. Negative permutation importance can occur when a feature adds noise or the holdout sample is small. Outputs: `churn_feature_importance.csv` and `customer_churn_explanations.csv`.
