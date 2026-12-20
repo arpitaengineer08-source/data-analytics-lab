@@ -17,7 +17,7 @@ def fetch_indicator(indicator, label, start_year=2010, end_year=2023, session=re
     """Fetch every API page for one indicator and return normalized observations."""
     country=";".join(COUNTRIES)
     url=f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator}"
-    params={"date":f"{start_year}:{end_year}","format":"json","per_page":20000,"page":1}
+    params={"date":f"{start_year}:{end_year}","format":"json","per_page":1000,"page":1}
     response=session.get(url,params=params,timeout=45)
     response.raise_for_status()
     payload=response.json()
@@ -49,7 +49,7 @@ def fetch_indicator(indicator, label, start_year=2010, end_year=2023, session=re
 def fetch_all(start_year=2010,end_year=2023,session=requests):
     frames=[fetch_indicator(code,label,start_year,end_year,session) for code,label in INDICATORS.items()]
     long=pd.concat(frames,ignore_index=True)
-    wide=long.pivot_table(index=["country_code","country","year"],columns="indicator",values="value",aggfunc="first",dropna=False).reset_index()
+    wide=long.pivot_table(index=["country_code","country","year"],columns="indicator",values="value",aggfunc="first").reset_index()
     wide.columns.name=None
     return wide.sort_values(["country_code","year"]).reset_index(drop=True)
 
