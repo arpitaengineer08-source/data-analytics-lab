@@ -1,0 +1,46 @@
+-- Create these measures in the Customer360 table (or a dedicated Measures table).
+Total Revenue = SUM(Transactions[Revenue])
+
+Total Orders = DISTINCTCOUNT(Transactions[InvoiceNo])
+
+Total Customers = DISTINCTCOUNT(Customer360[CustomerID])
+
+Average Order Value = DIVIDE([Total Revenue], [Total Orders], 0)
+
+Revenue per Customer = DIVIDE([Total Revenue], [Total Customers], 0)
+
+Repeat Customers =
+CALCULATE(
+    DISTINCTCOUNT(Customer360[CustomerID]),
+    FILTER(Customer360, Customer360[orders] >= 2)
+)
+
+Repeat Customer Rate = DIVIDE([Repeat Customers], [Total Customers], 0)
+
+At-Risk Customers =
+CALCULATE(
+    DISTINCTCOUNT(Customer360[CustomerID]),
+    Customer360[segment] IN {"At Risk", "Hibernating"}
+)
+
+At-Risk Customer Share = DIVIDE([At-Risk Customers], [Total Customers], 0)
+
+Estimated 12M CLV = SUM(Customer360[estimated_12m_clv])
+
+Average Estimated 12M CLV = AVERAGE(Customer360[estimated_12m_clv])
+
+Revenue Share =
+DIVIDE(
+    [Total Revenue],
+    CALCULATE([Total Revenue], ALL(Customer360[segment])),
+    0
+)
+
+Active Customers =
+DISTINCTCOUNT(Transactions[CustomerID])
+
+Monthly Revenue =
+SUM(Transactions[Revenue])
+
+-- Format rate/share measures as Percentage and revenue measures as currency.
+-- Estimated 12M CLV is an assumption-based estimate, not a trained prediction.
