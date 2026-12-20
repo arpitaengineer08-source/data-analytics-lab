@@ -22,14 +22,15 @@ def export_powerbi(database_path: str | Path, output_dir: str | Path) -> list[Pa
         "RepeatPurchaseSummary.csv": "SELECT * FROM repeat_purchase_summary",
         "MonthlyCohorts.csv": "SELECT * FROM monthly_customer_cohorts",
         "RevenueConcentration.csv": "SELECT * FROM customer_revenue_concentration",
+        "ProductPerformance.csv": "SELECT * FROM product_performance",
+        "ProductAffinity.csv": "SELECT * FROM product_affinity",
     }
     con = duckdb.connect(str(database_path), read_only=True)
     paths = []
     try:
         for filename, query in exports.items():
             target = output_dir / filename
-            frame = con.execute(query).df()
-            frame.to_csv(target, index=False)
+            con.execute(query).df().to_csv(target, index=False)
             paths.append(target)
     finally:
         con.close()
