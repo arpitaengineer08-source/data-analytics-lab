@@ -6,17 +6,19 @@ on:
       - "projects/saas-revenue-churn-intelligence/**"
       - "projects/inventory-demand-stockout-intelligence/**"
       - "projects/marketing-campaign-incrementality/**"
+      - "projects/global-development-indicators/**"
       - ".github/workflows/analytics-project-tests.yml"
   pull_request:
     paths:
       - "projects/saas-revenue-churn-intelligence/**"
       - "projects/inventory-demand-stockout-intelligence/**"
       - "projects/marketing-campaign-incrementality/**"
+      - "projects/global-development-indicators/**"
       - ".github/workflows/analytics-project-tests.yml"
   workflow_dispatch:
 
 jobs:
-  test:
+  synthetic-projects:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,3 +41,18 @@ jobs:
       - run: python src/generate_data.py
       - run: python -m unittest discover -s tests -v
       - run: python src/analyze.py
+
+  public-data-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/global-development-indicators
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: projects/global-development-indicators/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
