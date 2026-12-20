@@ -76,7 +76,7 @@ customer-360-lifetime-value/
 
 ## Data and reproducibility
 
-The implementation will use a documented public transaction dataset with customer identifiers and invoice-level purchase history. Raw data will not be committed. The README and scripts will document the exact source, download steps, data dictionary, cleaning rules, and reproducible commands.
+**Source:** [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), a public invoice-line transaction dataset. Raw data is downloaded locally and excluded from Git. The downloader uses the official UCI archive.
 
 ## Metric definitions
 
