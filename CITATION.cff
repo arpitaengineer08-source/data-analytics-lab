@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or reference this portfolio repository, please cite it using the metadata below."
+title: "Data Analytics Lab"
+authors:
+  - family-names: Sharma
+    given-names: Arpita
+repository-code: "https://github.com/arpitaengineer08-source/data-analytics-lab"
+license: MIT
+type: software
+abstract: "A portfolio repository showcasing reproducible data analytics and business intelligence case studies using Python, SQL, data visualization, customer analytics, and Power BI."
+keywords:
+  - data analytics
+  - business intelligence
+  - Python
+  - SQL
+  - data visualization
+  - customer analytics
+  - Power BI
