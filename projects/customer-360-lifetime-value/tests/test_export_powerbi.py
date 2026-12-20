@@ -20,10 +20,13 @@ def test_export_powerbi_writes_all_model_tables(tmp_path):
         con.execute("CREATE VIEW repeat_purchase_summary AS SELECT 1 AS total_customers")
         con.execute("CREATE VIEW monthly_customer_cohorts AS SELECT DATE '2011-01-01' AS cohort_month, 0 AS month_number")
         con.execute("CREATE VIEW customer_revenue_concentration AS SELECT 1 AS CustomerID, 1.0 AS cumulative_revenue_share")
+        con.execute("CREATE VIEW product_performance AS SELECT 'A' AS StockCode, 2 AS units_sold, 10.0 AS revenue")
+        con.execute("CREATE VIEW product_affinity AS SELECT 'A' AS product_a, 'B' AS product_b, 2 AS shared_orders")
     finally:
         con.close()
 
     paths = export_powerbi(db, tmp_path / "exports")
-    assert len(paths) == 6
+    assert len(paths) == 8
     assert all(path.exists() for path in paths)
     assert pd.read_csv(tmp_path / "exports" / "Customer360.csv").iloc[0]["CustomerID"] == 1
+    assert pd.read_csv(tmp_path / "exports" / "ProductPerformance.csv").iloc[0]["StockCode"] == "A"
