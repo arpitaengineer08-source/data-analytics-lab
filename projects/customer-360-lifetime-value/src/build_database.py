@@ -58,11 +58,23 @@ def build_database(
                 FROM clean_transactions
                 GROUP BY CustomerID, DATE_TRUNC('month', InvoiceDate)::DATE
             )
-            SELECT cohort_month, activity_month,
-                   DATE_DIFF('month', cohort_month, activity_month) AS month_number,
-                   COUNT(DISTINCT CustomerID) AS active_customers
-            FROM customer_months
-            GROUP BY cohort_month, activity_month
+            , cohort_sizes AS (
+                SELECT cohort_month, COUNT(DISTINCT CustomerID) AS cohort_size
+                FROM customer_months
+                WHERE activity_month = cohort_month
+                GROUP BY cohort_month
+            )
+            SELECT cm.cohort_month, cm.activity_month,
+                   DATE_DIFF('month', cm.cohort_month, cm.activity_month) AS month_number,
+                   COUNT(DISTINCT cm.CustomerID) AS active_customers,
+                   cs.cohort_size,
+                   ROUND(
+                       100.0 * COUNT(DISTINCT cm.CustomerID)
+                       / NULLIF(cs.cohort_size, 0), 2
+                   ) AS retention_rate_pct
+            FROM customer_months cm
+            JOIN cohort_sizes cs USING (cohort_month)
+            GROUP BY cm.cohort_month, cm.activity_month, cs.cohort_size
         """)
         con.execute("""
             CREATE OR REPLACE VIEW customer_revenue_concentration AS
