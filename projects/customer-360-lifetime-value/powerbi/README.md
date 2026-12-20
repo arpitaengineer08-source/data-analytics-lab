@@ -125,3 +125,7 @@ Keep model metrics in a separate card/table sourced from `churn_model_metrics.cs
 
 ### Churn model comparison
 Import `outputs/churn/churn_model_comparison.csv` as a model evaluation table. Display a clustered column chart comparing average precision, ROC-AUC, and F1 by model, plus a table with accuracy, precision, recall, F1, ROC-AUC, and average precision. Use the selected model name and snapshot date from `churn_model_metrics.csv` in a subtitle or KPI. Keep the comparison metrics clearly labelled as holdout results, not production performance.
+
+
+### Chronological churn validation and calibration
+Import `outputs/churn/churn_temporal_metrics.csv` for the latest chronological holdout metrics, including Brier score. Import `outputs/churn/churn_calibration_curve.csv` to build a scatter/line chart with mean_predicted_probability on the X-axis and observed_churn_rate on the Y-axis. Add a 45-degree reference line if available in the report. Label the visual as a temporal holdout calibration check and display the test snapshot date. A curve near the diagonal indicates better calibration; avoid presenting the chart as proof of production reliability.
