@@ -111,3 +111,13 @@ The current CLV field is a transparent assumption-based baseline using a 70% ret
 - Table: ProductAffinity product pairs, shared orders, basket support, and directional confidence.
 - Use a minimum shared-basket threshold when interpreting affinity; pairs are exploratory associations, not proof that one product causes another purchase.
 - ProductAffinity confidence A→B is the percentage of invoices containing A that also contain B; B→A is calculated separately.
+
+
+### Customer churn-risk scoring (separate model output)
+After running `src/churn_model.py`, optionally import `outputs/churn/customer_churn_risk.csv` as a separate table. Use CustomerID to relate it to Customer360 only after checking uniqueness and matching coverage. Add:
+- KPI: customers in High risk band.
+- Bar chart: customer count by risk_band.
+- Table: CustomerID, churn_risk_probability, risk_band, recency_days, orders, revenue.
+- Sort by churn_risk_probability descending.
+
+Keep model metrics in a separate card/table sourced from `churn_model_metrics.csv`. Display the snapshot date and label definition. Do not treat risk probabilities as calibrated individual guarantees; validate calibration and performance on new time periods before operational use.
