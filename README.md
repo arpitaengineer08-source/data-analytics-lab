@@ -10,8 +10,9 @@ A portfolio of practical projects in **data analytics, business intelligence and
 | **SaaS Revenue & Churn Intelligence** | MRR, ARR run-rate, logo/revenue churn and cohort retention | Python, Pandas, SQL, DuckDB, Streamlit | [Project](projects/saas-revenue-churn-intelligence/README.md) · [Dashboard](projects/saas-revenue-churn-intelligence/app.py) |
 | **Inventory Demand & Stockout Intelligence** | Demand variability, reorder points and replenishment risk | Python, Pandas, SQL, DuckDB, Streamlit | [Project](projects/inventory-demand-stockout-intelligence/README.md) · [Dashboard](projects/inventory-demand-stockout-intelligence/app.py) |
 | **Marketing Campaign Performance & Incrementality** | Channel CPA/ROAS and randomized experiment lift | Python, Pandas, SciPy, SQL, Streamlit | [Project](projects/marketing-campaign-incrementality/README.md) · [Dashboard](projects/marketing-campaign-incrementality/app.py) |
+| **Customer 360 & Lifetime Value Analytics** | RFM segmentation, customer lifetime value assumptions, repeat purchase, market-basket associations and churn-risk modelling | Python, Pandas, SQL, DuckDB, scikit-learn, Power BI | [Project](projects/customer-360-lifetime-value/README.md) · [Power BI guide](projects/customer-360-lifetime-value/powerbi/README.md) · [Churn model](projects/customer-360-lifetime-value/src/churn_model.py) |
 
-The SaaS, inventory and campaign projects use deterministic synthetic data. The global indicators project fetches public country-year observations from the World Bank API. Each project documents its data source, assumptions and limitations.
+The SaaS, inventory and campaign projects use deterministic synthetic data. The global indicators project fetches public country-year observations from the World Bank API. Customer 360 uses the public UCI Online Retail transaction dataset. Each project documents its data source, assumptions and limitations.
 
 ## Existing case studies
 
