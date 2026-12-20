@@ -1,17 +1,25 @@
 # Data Analytics Lab
 
-A portfolio of practical projects in **data analytics, business intelligence and applied data science**.
+A portfolio of practical projects in **data analytics, business intelligence and applied data science**. Projects emphasize business questions, reproducible Python workflows, SQL analysis, metric definitions, tests and decision-ready reporting.
 
-## Featured projects
+## New end-to-end builds
 
-| Project | Focus | Tools | Explore |
+| Project | What it answers | Tools | Explore |
 |---|---|---|---|
-| **Retail Sales Performance** | Sales trends, SQL analysis, RFM segmentation | Python, Pandas, DuckDB, SQL, Power BI | [README](projects/retail-sales-performance/README.md) · [Findings](projects/retail-sales-performance/FINDINGS.md) |
-| **Customer Cohort Retention** | Monthly cohorts and repeat-purchase behaviour | Python, Pandas, SQL | [README](projects/customer-cohort-retention/README.md) |
-| **FinOpsFlow — Cloud Cost Analytics** | Cloud spend by provider, service and month | Parquet, DuckDB, SQL | [README](projects/finops-cloud-cost-analysis/README.md) · [SQL](projects/finops-cloud-cost-analysis/sql/cloud_cost_analysis.sql) |
-| **PhonePe Pulse — Transaction Analytics** | Digital payment trends across India | Python, SQL, EDA | [README](projects/phonepe-pulse-transaction-analysis/README.md) · [SQL](projects/phonepe-pulse-transaction-analysis/sql/phonepe_analysis.sql) |
-| **Bellabeat — Fitness Usage Analysis** | Wearable activity and sleep behaviour | Python, SQL, visualization | [README](projects/bellabeat-fitness-usage-analysis/README.md) · [SQL](projects/bellabeat-fitness-usage-analysis/sql/fitness_usage_analysis.sql) |
-| **E-Commerce Intelligence Platform** | Warehouse, RFM, cohort, forecasting and churn | Python, SQL, DuckDB, Streamlit, Power BI | [README](projects/ecommerce-intelligence-platform/README.md) |
+| **SaaS Revenue & Churn Intelligence** | MRR, ARR run-rate, logo/revenue churn and cohort retention | Python, Pandas, SQL, DuckDB | [Project](projects/saas-revenue-churn-intelligence/README.md) · [Analysis](projects/saas-revenue-churn-intelligence/src/analyze.py) |
+| **Inventory Demand & Stockout Intelligence** | Demand variability, reorder points and replenishment risk | Python, Pandas, SQL, DuckDB | [Project](projects/inventory-demand-stockout-intelligence/README.md) · [Analysis](projects/inventory-demand-stockout-intelligence/src/analyze.py) |
+| **Marketing Campaign Performance & Incrementality** | Channel CPA/ROAS and randomized experiment lift | Python, Pandas, SciPy, SQL | [Project](projects/marketing-campaign-incrementality/README.md) · [Analysis](projects/marketing-campaign-incrementality/src/analyze.py) |
+
+Each new build includes a deterministic synthetic data generator, analysis code, SQL queries, tests and metric caveats. Synthetic data is generated locally; it is not real company data.
+
+## Existing case studies
+
+- [Retail Sales Performance](projects/retail-sales-performance/README.md) — sales KPIs, RFM and SQL analysis.
+- [Customer Cohort Retention](projects/customer-cohort-retention/README.md) — customer cohorts and repeat-purchase behaviour.
+- [FinOpsFlow — Cloud Cost Analytics](projects/finops-cloud-cost-analysis/README.md) — cloud expenditure by provider and service.
+- [PhonePe Pulse — Transaction Analytics](projects/phonepe-pulse-transaction-analysis/README.md) — digital payment trends.
+- [Bellabeat — Fitness Usage Analysis](projects/bellabeat-fitness-usage-analysis/README.md) — wearable activity and sleep.
+- [E-Commerce Intelligence Platform](projects/ecommerce-intelligence-platform/README.md) — warehouse, customer analytics and BI.
 
 ## Retail analysis preview
 
@@ -25,8 +33,10 @@ A portfolio of practical projects in **data analytics, business intelligence and
 
 **Selected validated metrics:** 541,909 source rows; 524,878 positive-sales lines after exact-duplicate removal and filtering; £10.64M positive-line gross sales; 19,960 invoices; 4,338 identified customers. Gross sales are not net revenue or profit. See the [methodology](projects/retail-sales-performance/README.md).
 
-## Skills
+## Core skills
 
-Python · Pandas · SQL · DuckDB · Parquet · Power BI · Excel · Streamlit · EDA · KPI analysis · Customer segmentation · Cohort analysis · Data visualization
+Python · Pandas · SQL · DuckDB · Parquet · Power BI · Excel · Streamlit · EDA · KPI design · Revenue analytics · Experiment analysis · Inventory analytics · Customer segmentation · Cohort analysis · Data visualization · Automated testing
 
-**Project status:** Folders document project scope and provide selected SQL starters. Refer to each README for reproducibility and validation status; not every project folder is a fully implemented application.
+## Reproducibility
+
+For the three new projects, use the commands in each project README to generate the local synthetic data, run analysis and execute unit tests. Data and generated outputs are intentionally not committed. Read the metric definitions and limitations before interpreting results.
