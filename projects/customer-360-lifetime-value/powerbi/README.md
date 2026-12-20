@@ -19,6 +19,8 @@ In Power BI Desktop, use **Get Data → Text/CSV** and import the six files from
 - RepeatPurchaseSummary.csv
 - MonthlyCohorts.csv
 - RevenueConcentration.csv
+- ProductPerformance.csv
+- ProductAffinity.csv
 
 ## 2. Data model
 
@@ -96,3 +98,13 @@ Format revenue and CLV measures as currency; rate/share measures as percentage; 
 ## Scope note
 
 The current CLV field is a transparent assumption-based baseline using a 70% retention proxy and 30% gross-margin assumption. It is not a trained CLV model or a realized future value. The cohort view includes active-customer counts, original cohort size, and cohort-size-normalized retention_rate_pct.
+
+
+### Page 7 — Product & Basket Intelligence
+- KPI cards: Total Units Sold, Distinct Products, Product Revenue.
+- Bar chart: Top 15 products by revenue using ProductPerformance[product_description].
+- Scatter chart: ProductPerformance[customers] vs ProductPerformance[revenue], with product description as detail.
+- Table: product description, orders, customers, units sold, average selling price.
+- Table: ProductAffinity product pairs, shared orders, basket support, and directional confidence.
+- Use a minimum shared-basket threshold when interpreting affinity; pairs are exploratory associations, not proof that one product causes another purchase.
+- ProductAffinity confidence A→B is the percentage of invoices containing A that also contain B; B→A is calculated separately.
