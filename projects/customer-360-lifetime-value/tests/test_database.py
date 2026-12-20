@@ -1,0 +1,37 @@
+import pandas as pd
+
+from src.build_database import build_database
+
+
+def test_build_database_creates_customer_tables_and_views(tmp_path):
+    transactions = pd.DataFrame([
+        {"CustomerID": 1, "InvoiceNo": "10", "InvoiceDate": "2011-01-05",
+         "Revenue": 20.0, "Quantity": 2, "UnitPrice": 10.0},
+        {"CustomerID": 1, "InvoiceNo": "11", "InvoiceDate": "2011-02-05",
+         "Revenue": 10.0, "Quantity": 1, "UnitPrice": 10.0},
+        {"CustomerID": 2, "InvoiceNo": "12", "InvoiceDate": "2011-02-10",
+         "Revenue": 15.0, "Quantity": 3, "UnitPrice": 5.0},
+    ])
+    customers = pd.DataFrame([
+        {"CustomerID": 1, "orders": 2, "revenue": 30.0, "segment": "Champions",
+         "estimated_12m_clv": 12.0, "recency_days": 1},
+        {"CustomerID": 2, "orders": 1, "revenue": 15.0, "segment": "Hibernating",
+         "estimated_12m_clv": 3.0, "recency_days": 20},
+    ])
+    tx_path = tmp_path / "transactions.csv"
+    cust_path = tmp_path / "customers.csv"
+    db_path = tmp_path / "customer.duckdb"
+    transactions.to_csv(tx_path, index=False)
+    customers.to_csv(cust_path, index=False)
+
+    build_database(tx_path, cust_path, db_path)
+
+    import duckdb
+    con = duckdb.connect(str(db_path), read_only=True)
+    try:
+        assert con.execute("SELECT COUNT(*) FROM customer_360").fetchone()[0] == 2
+        assert con.execute("SELECT repeat_customers FROM repeat_purchase_summary").fetchone()[0] == 1
+        assert con.execute("SELECT COUNT(*) FROM monthly_customer_cohorts").fetchone()[0] == 3
+        assert con.execute("SELECT COUNT(*) FROM customer_revenue_concentration").fetchone()[0] == 2
+    finally:
+        con.close()
