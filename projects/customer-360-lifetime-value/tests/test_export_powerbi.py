@@ -15,7 +15,7 @@ def test_export_powerbi_writes_all_model_tables(tmp_path):
     con = duckdb.connect(str(db))
     try:
         con.execute("CREATE TABLE customer_360 AS SELECT 1 AS CustomerID, 10.0 AS revenue")
-        con.execute("CREATE TABLE clean_transactions AS SELECT 1 AS CustomerID, 10.0 AS Revenue")
+        con.execute("CREATE TABLE clean_transactions AS SELECT * FROM (VALUES ('1', 'A', 'Alpha'), ('1', 'B', 'Beta'), ('2', 'A', 'Alpha'), ('2', 'B', 'Beta')) AS t(InvoiceNo, StockCode, Description)")
         con.execute("CREATE VIEW customer_segment_summary AS SELECT 'Champions' AS segment")
         con.execute("CREATE VIEW repeat_purchase_summary AS SELECT 1 AS total_customers")
         con.execute("CREATE VIEW monthly_customer_cohorts AS SELECT DATE '2011-01-01' AS cohort_month, 0 AS month_number")
@@ -26,7 +26,10 @@ def test_export_powerbi_writes_all_model_tables(tmp_path):
         con.close()
 
     paths = export_powerbi(db, tmp_path / "exports")
-    assert len(paths) == 8
+    assert len(paths) == 9
     assert all(path.exists() for path in paths)
     assert pd.read_csv(tmp_path / "exports" / "Customer360.csv").iloc[0]["CustomerID"] == 1
     assert pd.read_csv(tmp_path / "exports" / "ProductPerformance.csv").iloc[0]["StockCode"] == "A"
+    rules = pd.read_csv(tmp_path / "exports" / "MarketBasketRules.csv")
+    assert len(rules) == 2
+    assert set(rules["lift"]) == {1.0}
