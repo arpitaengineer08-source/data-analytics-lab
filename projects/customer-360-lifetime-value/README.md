@@ -15,6 +15,7 @@ This project extends the repository's existing cohort-retention analysis: instea
 - Highlight customers showing inactivity or declining purchase behaviour.
 - Translate findings into targeted retention and revenue-growth recommendations.
 - Identify frequently co-purchased products using support, confidence, and lift.
+- Predict customer inactivity risk using a time-ordered observation/label window and a holdout classifier.
 
 ## Key business questions
 
@@ -35,7 +36,8 @@ This project extends the repository's existing cohort-retention analysis: instea
 5. **SQL layer:** create reusable DuckDB tables/views and answer business questions with window functions, CTEs, and aggregations.
 6. **Dashboard:** build an interactive Power BI report with executive KPIs, segment performance, customer value distribution, retention signals, and country/product drilldowns.
 7. **Market basket analysis:** mine directed product association rules and rank opportunities using support, confidence, and lift.
-8. **Recommendations:** propose segment-specific actions and quantify the customer/revenue opportunity where the data supports it.
+8. **Churn prediction:** train a baseline logistic-regression classifier on a historical observation window and label churn from inactivity in the subsequent prediction window.
+9. **Recommendations:** propose segment-specific actions and quantify the customer/revenue opportunity where the data supports it.
 
 ## Planned dashboard pages
 
@@ -125,3 +127,18 @@ python projects/customer-360-lifetime-value/src/market_basket.py \
 ```
 
 The module deduplicates each product within an invoice and produces directed A→B rules with pair invoice count, support, confidence, and lift. The default minimum support is two invoices and minimum confidence is 10%; tune these thresholds for the dataset and business use case. A lift above 1 indicates the consequent occurs more often with the antecedent than its overall baseline rate, but association does not establish causation.
+
+
+## Churn-risk modelling
+
+Run after generating `outputs/clean_transactions.csv`:
+
+```bash
+python projects/customer-360-lifetime-value/src/churn_model.py \
+  --transactions projects/customer-360-lifetime-value/outputs/clean_transactions.csv \
+  --output-dir projects/customer-360-lifetime-value/outputs/churn
+```
+
+The baseline uses a 180-day observation window and a following 90-day prediction window. Customers with no valid invoice in the prediction window are labelled churned. Features are computed only from the observation window to avoid using future behaviour as model input. A stratified holdout set is evaluated with precision, recall, F1, ROC-AUC, average precision, and a confusion matrix.
+
+Outputs include the labelled training dataset, customer-level churn probabilities and risk bands, holdout metrics, and a serialized model. This is a historical inactivity proxy, not a guaranteed prediction of permanent churn. The model must be evaluated on the actual dataset before its performance is reported.
