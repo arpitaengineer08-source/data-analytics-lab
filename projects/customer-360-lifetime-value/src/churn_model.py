@@ -15,6 +15,7 @@ from sklearn.metrics import (
     confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score,
 )
 from sklearn.model_selection import train_test_split
+from sklearn.inspection import permutation_importance
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -100,7 +101,17 @@ def train_churn_model(dataset: pd.DataFrame, random_state: int = 42):
     model.fit(X_train, y_train)
     probabilities = model.predict_proba(X_test)[:, 1]
     predictions = (probabilities >= 0.5).astype(int)
+    permutation = permutation_importance(
+        model, X_test, y_test, n_repeats=10, random_state=random_state,
+        scoring="average_precision",
+    )
+    importance = pd.DataFrame({
+        "feature": FEATURES,
+        "importance_mean": permutation.importances_mean,
+        "importance_std": permutation.importances_std,
+    }).sort_values("importance_mean", ascending=False).reset_index(drop=True)
     metrics = {
+        "feature_importance": importance.to_dict(orient="records"),
         "test_customers": int(len(y_test)),
         "churn_prevalence_pct": round(float(y_test.mean() * 100), 2),
         "accuracy": round(float(accuracy_score(y_test, predictions)), 4),
@@ -137,9 +148,26 @@ def run(transactions_path: str | Path, output_dir: str | Path) -> dict:
     dataset.to_csv(output / "churn_training_dataset.csv", index=False)
     pd.DataFrame([{
         "snapshot_date": cutoff.date().isoformat(),
-        **{k: v for k, v in metrics.items() if k != "classification_report" and k != "confusion_matrix"},
+        **{k: v for k, v in metrics.items() if k not in {"classification_report", "confusion_matrix", "feature_importance"}},
         "confusion_matrix": str(metrics["confusion_matrix"]),
     }]).to_csv(output / "churn_model_metrics.csv", index=False)
+    pd.DataFrame(metrics["feature_importance"]).to_csv(
+        output / "churn_feature_importance.csv", index=False
+    )
+
+    # Logistic-regression contributions are in log-odds, not causal effects.
+    clean_features = scoring[FEATURES].replace([np.inf, -np.inf], np.nan)
+    transformed = model.named_steps["scale"].transform(
+        model.named_steps["imputer"].transform(clean_features)
+    )
+    contributions = transformed * model.named_steps["classifier"].coef_[0]
+    explanation = pd.DataFrame(
+        contributions,
+        columns=[f"{name}_log_odds_contribution" for name in FEATURES],
+    )
+    explanation.insert(0, "CustomerID", scoring["CustomerID"].values)
+    explanation.insert(1, "churn_risk_probability", scoring["churn_risk_probability"].values)
+    explanation.to_csv(output / "customer_churn_explanations.csv", index=False)
     joblib.dump(model, output / "churn_model.joblib")
     return metrics
 
