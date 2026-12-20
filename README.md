@@ -6,11 +6,12 @@ A portfolio of practical projects in **data analytics, business intelligence and
 
 | Project | What it answers | Tools | Explore |
 |---|---|---|---|
-| **SaaS Revenue & Churn Intelligence** | MRR, ARR run-rate, logo/revenue churn and cohort retention | Python, Pandas, SQL, DuckDB | [Project](projects/saas-revenue-churn-intelligence/README.md) · [Analysis](projects/saas-revenue-churn-intelligence/src/analyze.py) |
-| **Inventory Demand & Stockout Intelligence** | Demand variability, reorder points and replenishment risk | Python, Pandas, SQL, DuckDB | [Project](projects/inventory-demand-stockout-intelligence/README.md) · [Analysis](projects/inventory-demand-stockout-intelligence/src/analyze.py) |
-| **Marketing Campaign Performance & Incrementality** | Channel CPA/ROAS and randomized experiment lift | Python, Pandas, SciPy, SQL | [Project](projects/marketing-campaign-incrementality/README.md) · [Analysis](projects/marketing-campaign-incrementality/src/analyze.py) |
+| **Global Development & Digital Economy** | Real World Bank data: GDP per capita, internet adoption, population and unemployment | Python, Pandas, SQL, DuckDB, Streamlit | [Project](projects/global-development-indicators/README.md) · [Data fetch](projects/global-development-indicators/src/fetch_data.py) · [Dashboard](projects/global-development-indicators/app.py) |
+| **SaaS Revenue & Churn Intelligence** | MRR, ARR run-rate, logo/revenue churn and cohort retention | Python, Pandas, SQL, DuckDB, Streamlit | [Project](projects/saas-revenue-churn-intelligence/README.md) · [Dashboard](projects/saas-revenue-churn-intelligence/app.py) |
+| **Inventory Demand & Stockout Intelligence** | Demand variability, reorder points and replenishment risk | Python, Pandas, SQL, DuckDB, Streamlit | [Project](projects/inventory-demand-stockout-intelligence/README.md) · [Dashboard](projects/inventory-demand-stockout-intelligence/app.py) |
+| **Marketing Campaign Performance & Incrementality** | Channel CPA/ROAS and randomized experiment lift | Python, Pandas, SciPy, SQL, Streamlit | [Project](projects/marketing-campaign-incrementality/README.md) · [Dashboard](projects/marketing-campaign-incrementality/app.py) |
 
-Each new build includes a deterministic synthetic data generator, analysis code, SQL queries, tests and metric caveats. Synthetic data is generated locally; it is not real company data.
+The SaaS, inventory and campaign projects use deterministic synthetic data. The global indicators project fetches public country-year observations from the World Bank API. Each project documents its data source, assumptions and limitations.
 
 ## Existing case studies
 
@@ -39,4 +40,4 @@ Python · Pandas · SQL · DuckDB · Parquet · Power BI · Excel · Streamlit �
 
 ## Reproducibility
 
-For the three new projects, use the commands in each project README to generate the local synthetic data, run analysis and execute unit tests. Data and generated outputs are intentionally not committed. Read the metric definitions and limitations before interpreting results.
+Follow each project README for setup and execution. Synthetic data is generated locally. The World Bank project downloads its observations from the public API; the downloaded snapshot is not committed. Do not interpret synthetic outputs as real company performance.
