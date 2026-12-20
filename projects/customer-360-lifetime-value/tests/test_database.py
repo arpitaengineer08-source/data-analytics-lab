@@ -32,6 +32,16 @@ def test_build_database_creates_customer_tables_and_views(tmp_path):
         assert con.execute("SELECT COUNT(*) FROM customer_360").fetchone()[0] == 2
         assert con.execute("SELECT repeat_customers FROM repeat_purchase_summary").fetchone()[0] == 1
         assert con.execute("SELECT COUNT(*) FROM monthly_customer_cohorts").fetchone()[0] == 3
+        jan_retention = con.execute("""
+            SELECT retention_rate_pct FROM monthly_customer_cohorts
+            WHERE cohort_month = DATE '2011-01-01'
+              AND activity_month = DATE '2011-02-01'
+        """).fetchone()[0]
+        assert jan_retention == 50.0
+        assert con.execute("""
+            SELECT MIN(retention_rate_pct), MAX(retention_rate_pct)
+            FROM monthly_customer_cohorts
+        """).fetchone() == (50.0, 100.0)
         assert con.execute("SELECT COUNT(*) FROM customer_revenue_concentration").fetchone()[0] == 2
     finally:
         con.close()
