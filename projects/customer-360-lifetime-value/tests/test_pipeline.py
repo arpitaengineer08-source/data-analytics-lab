@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.data_pipeline import clean_transactions, build_customer_360
+from src.data_pipeline import clean_transactions, build_customer_360, load_transactions
 
 
 @pytest.fixture
@@ -41,3 +41,37 @@ def test_customer_360_has_one_row_per_customer(sample_transactions):
 def test_empty_transactions_rejected():
     with pytest.raises(ValueError):
         build_customer_360(pd.DataFrame())
+
+
+def test_cleaning_coerces_invalid_values_and_removes_duplicate_rows(sample_transactions):
+    duplicate = sample_transactions.iloc[[0]].copy()
+    malformed = sample_transactions.iloc[[1]].copy()
+    malformed["Quantity"] = "not-a-number"
+    malformed["InvoiceDate"] = "not-a-date"
+
+    clean = clean_transactions(pd.concat(
+        [sample_transactions.iloc[[0]], duplicate, malformed],
+        ignore_index=True,
+    ))
+
+    assert len(clean) == 1
+    assert clean.iloc[0]["Revenue"] == 20.0
+
+
+def test_customer_360_supports_single_customer():
+    transactions = pd.DataFrame([
+        {"InvoiceNo": "2001", "StockCode": "X", "Description": "Item X", "Quantity": 2,
+         "InvoiceDate": "2011-01-01", "UnitPrice": 5.0, "CustomerID": 7, "Country": "India"},
+    ])
+    customers = build_customer_360(clean_transactions(transactions))
+
+    assert len(customers) == 1
+    assert customers.iloc[0]["CustomerID"] == 7
+    assert customers.iloc[0]["RFM_score"] == 3
+
+
+def test_load_transactions_reports_missing_file(tmp_path):
+    missing = tmp_path / "missing-retail.xlsx"
+
+    with pytest.raises(FileNotFoundError, match="Dataset not found"):
+        load_transactions(missing)
